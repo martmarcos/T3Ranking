@@ -5,162 +5,148 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agent Performance Rankings - Tier III</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @keyframes pulse-custom {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 0.8; }
-        }
-        .animate-pulse-custom {
-            animation: pulse-custom 3s ease-in-out infinite;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-        }
-    </style>
 </head>
 <body class="min-h-screen relative">
-    <!-- Futuristic Outdoor Background -->
+    <!-- Background -->
     <div class="fixed inset-0 -z-10">
-        <!-- Base gradient sky -->
         <div class="absolute inset-0 bg-gradient-to-br from-cyan-900 via-blue-900 to-purple-900"></div>
-        
-        <!-- Animated stars/particles -->
-        <div class="absolute inset-0 opacity-30">
+        <div class="absolute inset-0 opacity-20">
             <div class="absolute top-[10%] left-[15%] w-2 h-2 bg-white rounded-full animate-pulse"></div>
-            <div class="absolute top-[20%] left-[45%] w-1 h-1 bg-cyan-300 rounded-full animate-pulse" style="animation-delay: 0.5s;"></div>
-            <div class="absolute top-[15%] left-[75%] w-1.5 h-1.5 bg-blue-200 rounded-full animate-pulse" style="animation-delay: 1s;"></div>
-            <div class="absolute top-[40%] left-[25%] w-1 h-1 bg-white rounded-full animate-pulse" style="animation-delay: 1.5s;"></div>
-            <div class="absolute top-[50%] left-[85%] w-2 h-2 bg-cyan-400 rounded-full animate-pulse" style="animation-delay: 2s;"></div>
-            <div class="absolute top-[70%] left-[10%] w-1 h-1 bg-blue-300 rounded-full animate-pulse" style="animation-delay: 2.5s;"></div>
-            <div class="absolute top-[80%] left-[60%] w-1.5 h-1.5 bg-white rounded-full animate-pulse" style="animation-delay: 3s;"></div>
+            <div class="absolute top-[20%] left-[45%] w-1 h-1 bg-cyan-300 rounded-full animate-pulse"></div>
+            <div class="absolute top-[50%] left-[85%] w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
         </div>
-        
-        <!-- Grid overlay for tech feel -->
-        <div class="absolute inset-0 opacity-10" style="background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 50px 50px;"></div>
-        
-        <!-- Glowing orbs -->
         <div class="absolute top-[30%] right-[10%] w-64 h-64 bg-cyan-500 rounded-full blur-3xl opacity-20 animate-pulse"></div>
-        <div class="absolute bottom-[20%] left-[15%] w-96 h-96 bg-blue-500 rounded-full blur-3xl opacity-20 animate-pulse" style="animation-delay: 1s;"></div>
-        
-        <!-- Horizon line effect -->
-        <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-50"></div>
+        <div class="absolute bottom-[20%] left-[15%] w-96 h-96 bg-blue-500 rounded-full blur-3xl opacity-20 animate-pulse"></div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-2xl w-full">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Update Data Sources</h2>
+                <button onclick="closeUploadModal()" class="text-slate-500 hover:text-slate-700 text-2xl">&times;</button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="border-2 border-dashed border-blue-300 rounded-xl p-6">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">📞 Phone CSV File</label>
+                    <input type="file" id="phone-upload" accept=".csv" class="block w-full text-sm"/>
+                </div>
+                
+                <div class="border-2 border-dashed border-blue-300 rounded-xl p-6">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">📧 Email CSV File</label>
+                    <input type="file" id="email-upload" accept=".csv" class="block w-full text-sm"/>
+                </div>
+                
+                <div class="border-2 border-dashed border-blue-300 rounded-xl p-6">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">💬 Chat CSV File</label>
+                    <input type="file" id="chat-upload" accept=".csv" class="block w-full text-sm"/>
+                </div>
+            </div>
+
+            <div id="upload-status" class="mt-4 text-sm text-center"></div>
+
+            <div class="mt-6 flex gap-3">
+                <button onclick="processUploads()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold">
+                    Upload & Update
+                </button>
+                <button onclick="closeUploadModal()" class="px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl font-semibold">
+                    Cancel
+                </button>
+            </div>
+        </div>
     </div>
 
     <div class="max-w-7xl mx-auto relative z-10 p-6">
         <!-- Header -->
-        <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl p-8 mb-6 border border-white/20">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-3">
-                    <svg class="w-10 h-10 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
-                    </svg>
-                    <div>
-                        <h1 class="text-4xl font-bold text-slate-800">Agent Performance Rankings</h1>
-                        <p class="text-slate-500 mt-1">Tier III - Weighted Scorecard Analysis</p>
-                    </div>
+        <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl p-8 mb-6">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+                <div>
+                    <h1 class="text-4xl font-bold text-slate-800">🏆 Agent Performance Rankings</h1>
+                    <p class="text-slate-500 mt-1">Tier III - Weighted Scorecard Analysis</p>
                 </div>
-                <button onclick="downloadCSV()" class="flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-lg shadow-emerald-500/50 hover:shadow-xl border border-emerald-400">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                    </svg>
-                    Download CSV
-                </button>
+                <div class="flex gap-3">
+                    <button onclick="downloadCSV()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold">
+                        ⬇️ Download
+                    </button>
+                    <button onclick="openUploadModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold">
+                        ⬆️ Update Data
+                    </button>
+                </div>
             </div>
 
             <!-- Channel Tabs -->
             <div class="flex gap-3 mt-6">
-                <button onclick="setChannel('phone')" id="btn-phone" class="px-8 py-3 rounded-xl font-semibold transition-all bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/50 scale-105 border border-cyan-300">
-                    Phone
-                </button>
-                <button onclick="setChannel('email')" id="btn-email" class="px-8 py-3 rounded-xl font-semibold transition-all bg-white/70 backdrop-blur-sm text-slate-700 hover:bg-white/90 border border-white/30">
-                    Email
-                </button>
-                <button onclick="setChannel('chat')" id="btn-chat" class="px-8 py-3 rounded-xl font-semibold transition-all bg-white/70 backdrop-blur-sm text-slate-700 hover:bg-white/90 border border-white/30">
-                    Chat
-                </button>
+                <button onclick="setChannel('phone')" id="btn-phone" class="px-8 py-3 rounded-xl font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg scale-105">Phone</button>
+                <button onclick="setChannel('email')" id="btn-email" class="px-8 py-3 rounded-xl font-semibold bg-white/70 text-slate-700 hover:bg-white/90">Email</button>
+                <button onclick="setChannel('chat')" id="btn-chat" class="px-8 py-3 rounded-xl font-semibold bg-white/70 text-slate-700 hover:bg-white/90">Chat</button>
             </div>
 
             <!-- Metric Filters -->
-            <div class="mt-6 bg-white/70 backdrop-blur-sm p-4 rounded-xl border border-white/30">
-                <div class="flex items-center gap-2 mb-3">
-                    <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                    </svg>
-                    <span class="font-semibold text-slate-700">Show/Hide Metrics:</span>
-                </div>
+            <div class="mt-6 bg-white/70 p-4 rounded-xl">
+                <div class="font-semibold text-slate-700 mb-3">Show/Hide Metrics:</div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="filter-qa" checked onchange="updateMetricFilters()" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500">
-                        <span class="text-sm text-slate-700">QA Score</span>
+                        <input type="checkbox" id="filter-qa" checked onchange="renderRankings()" class="w-4 h-4">
+                        <span class="text-sm">QA Score</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="filter-csat" checked onchange="updateMetricFilters()" class="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500">
-                        <span class="text-sm text-slate-700">CSAT</span>
+                        <input type="checkbox" id="filter-csat" checked onchange="renderRankings()" class="w-4 h-4">
+                        <span class="text-sm">CSAT</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="filter-schedule" checked onchange="updateMetricFilters()" class="w-4 h-4 rounded text-green-600 focus:ring-green-500">
-                        <span class="text-sm text-slate-700">Schedule</span>
+                        <input type="checkbox" id="filter-schedule" checked onchange="renderRankings()" class="w-4 h-4">
+                        <span class="text-sm">Schedule</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="filter-tickets" checked onchange="updateMetricFilters()" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
-                        <span class="text-sm text-slate-700">Tickets/Hr</span>
+                        <input type="checkbox" id="filter-tickets" checked onchange="renderRankings()" class="w-4 h-4">
+                        <span class="text-sm">Tickets/Hr</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="filter-utilization" checked onchange="updateMetricFilters()" class="w-4 h-4 rounded text-pink-600 focus:ring-pink-500">
-                        <span class="text-sm text-slate-700">Utilization</span>
+                        <input type="checkbox" id="filter-utilization" checked onchange="renderRankings()" class="w-4 h-4">
+                        <span class="text-sm">Utilization</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="filter-aht" checked onchange="updateMetricFilters()" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
-                        <span class="text-sm text-slate-700">AHT</span>
+                        <input type="checkbox" id="filter-aht" checked onchange="renderRankings()" class="w-4 h-4">
+                        <span class="text-sm">AHT</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="filter-1on1" checked onchange="updateMetricFilters()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
-                        <span class="text-sm text-slate-700">1-on-1 %</span>
+                        <input type="checkbox" id="filter-1on1" checked onchange="renderRankings()" class="w-4 h-4">
+                        <span class="text-sm">1-on-1</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" id="filter-netcr" checked onchange="updateMetricFilters()" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
-                        <span class="text-sm text-slate-700">Net C/R</span>
+                        <input type="checkbox" id="filter-netcr" checked onchange="renderRankings()" class="w-4 h-4">
+                        <span class="text-sm">Net C/R</span>
                     </label>
                 </div>
                 <div class="mt-3 flex gap-2">
-                    <button onclick="selectAllMetrics()" class="text-sm px-4 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-all">
-                        Select All
-                    </button>
-                    <button onclick="deselectAllMetrics()" class="text-sm px-4 py-1 bg-slate-500 hover:bg-slate-600 text-white rounded-lg transition-all">
-                        Deselect All
-                    </button>
+                    <button onclick="selectAll()" class="text-sm px-4 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded-lg">Select All</button>
+                    <button onclick="deselectAll()" class="text-sm px-4 py-1 bg-slate-500 hover:bg-slate-600 text-white rounded-lg">Deselect All</button>
                 </div>
             </div>
         </div>
 
-        <!-- Rankings List -->
-        <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl p-6 border border-white/20">
-            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-                <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
-                </svg>
-                Top Performers
-            </h2>
-            <div id="rankings-container" class="space-y-4 max-h-[800px] overflow-y-auto">
-                <!-- Rankings will be inserted here by JavaScript -->
-            </div>
+        <!-- Rankings -->
+        <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl p-6">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">🏅 Top Performers</h2>
+            <div id="rankings-container" class="space-y-4 max-h-[800px] overflow-y-auto"></div>
         </div>
 
-        <!-- Summary Stats -->
+        <!-- Stats -->
         <div class="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl shadow-lg shadow-blue-500/50 p-6 text-white border border-blue-400">
+            <div class="bg-blue-600 rounded-xl shadow-lg p-6 text-white">
                 <div class="text-sm opacity-90">Total Agents</div>
                 <div id="stat-total" class="text-4xl font-bold mt-2">0</div>
             </div>
-            <div class="bg-gradient-to-br from-emerald-500 to-green-700 rounded-xl shadow-lg shadow-emerald-500/50 p-6 text-white border border-emerald-400">
+            <div class="bg-green-600 rounded-xl shadow-lg p-6 text-white">
                 <div class="text-sm opacity-90">Average Score</div>
                 <div id="stat-average" class="text-4xl font-bold mt-2">0%</div>
             </div>
-            <div class="bg-gradient-to-br from-amber-500 to-yellow-600 rounded-xl shadow-lg shadow-amber-500/50 p-6 text-white border border-amber-400">
+            <div class="bg-yellow-600 rounded-xl shadow-lg p-6 text-white">
                 <div class="text-sm opacity-90">Top Score</div>
                 <div id="stat-top" class="text-4xl font-bold mt-2">0%</div>
             </div>
-            <div class="bg-gradient-to-br from-purple-500 to-violet-700 rounded-xl shadow-lg shadow-purple-500/50 p-6 text-white border border-purple-400">
+            <div class="bg-purple-600 rounded-xl shadow-lg p-6 text-white">
                 <div class="text-sm opacity-90">Channel</div>
                 <div id="stat-channel" class="text-4xl font-bold mt-2 capitalize">phone</div>
             </div>
@@ -168,399 +154,217 @@
     </div>
 
     <script>
-        // Data
-        const phoneData = [
-            {"Agent Name": "Ara Mae Cabactulan", "Total Weighted Score": 0.864436352, "Overall QA": "82%", "Overall CSAT %": "68%", "Schedule Adherence": "89%", "Solved Tickets Per Hour": "3.0", "Utilization %": "86%", "1on1 %": "100%", "Net C/R per Ticket": "$1.57", "Phone AHT": "09:22"},
-            {"Agent Name": "Estefhanie Mae Morcozo", "Total Weighted Score": 0.935299238, "Overall QA": "79%", "Overall CSAT %": "88%", "Schedule Adherence": "85%", "Solved Tickets Per Hour": "2.3", "Utilization %": "84%", "1on1 %": "91%", "Net C/R per Ticket": "$0.88", "Phone AHT": "09:21"},
-            {"Agent Name": "Flordeliza Lopez", "Total Weighted Score": 0.807320775, "Overall QA": "85%", "Overall CSAT %": "77%", "Schedule Adherence": "95%", "Solved Tickets Per Hour": "2.6", "Utilization %": "88%", "1on1 %": "100%", "Net C/R per Ticket": "$4.29", "Phone AHT": "08:16"},
-            {"Agent Name": "Giselle Ann Bonifacio", "Total Weighted Score": 0.871108564, "Overall QA": "80%", "Overall CSAT %": "89%", "Schedule Adherence": "94%", "Solved Tickets Per Hour": "2.1", "Utilization %": "87%", "1on1 %": "100%", "Net C/R per Ticket": "$2.39", "Phone AHT": "11:05"},
-            {"Agent Name": "Jam Dobli", "Total Weighted Score": 0.913252928, "Overall QA": "89%", "Overall CSAT %": "96%", "Schedule Adherence": "79%", "Solved Tickets Per Hour": "2.1", "Utilization %": "87%", "1on1 %": "100%", "Net C/R per Ticket": "$0.64", "Phone AHT": "10:14"},
-            {"Agent Name": "Jerico Fuente", "Total Weighted Score": 0.927777468, "Overall QA": "89%", "Overall CSAT %": "84%", "Schedule Adherence": "68%", "Solved Tickets Per Hour": "2.8", "Utilization %": "84%", "1on1 %": "100%", "Net C/R per Ticket": "$0.99", "Phone AHT": "09:52"},
-            {"Agent Name": "Jessa Ann Cueto", "Total Weighted Score": 0.925388804, "Overall QA": "89%", "Overall CSAT %": "87%", "Schedule Adherence": "86%", "Solved Tickets Per Hour": "2.1", "Utilization %": "85%", "1on1 %": "100%", "Net C/R per Ticket": "$1.42", "Phone AHT": "08:58"},
-            {"Agent Name": "Jinalyn Cailing", "Total Weighted Score": 0.913781559, "Overall QA": "85%", "Overall CSAT %": "62%", "Schedule Adherence": "85%", "Solved Tickets Per Hour": "2.3", "Utilization %": "87%", "1on1 %": "100%", "Net C/R per Ticket": "$0.62", "Phone AHT": "09:23"},
-            {"Agent Name": "Joefrey Talabon", "Total Weighted Score": 0.91138699, "Overall QA": "77%", "Overall CSAT %": "81%", "Schedule Adherence": "77%", "Solved Tickets Per Hour": "2.0", "Utilization %": "88%", "1on1 %": "100%", "Net C/R per Ticket": "$0.88", "Phone AHT": "11:21"},
-            {"Agent Name": "Keith Maicon", "Total Weighted Score": 0.843307372, "Overall QA": "80%", "Overall CSAT %": "91%", "Schedule Adherence": "81%", "Solved Tickets Per Hour": "1.7", "Utilization %": "87%", "1on1 %": "91%", "Net C/R per Ticket": "$0.53", "Phone AHT": "13:23"},
-            {"Agent Name": "Kent David Garcia", "Total Weighted Score": 0.933855927, "Overall QA": "74%", "Overall CSAT %": "95%", "Schedule Adherence": "87%", "Solved Tickets Per Hour": "2.4", "Utilization %": "84%", "1on1 %": "100%", "Net C/R per Ticket": "$0.08", "Phone AHT": "06:25"},
-            {"Agent Name": "Lorena Layao", "Total Weighted Score": 0.876813237, "Overall QA": "79%", "Overall CSAT %": "89%", "Schedule Adherence": "84%", "Solved Tickets Per Hour": "2.7", "Utilization %": "86%", "1on1 %": "100%", "Net C/R per Ticket": "$1.65", "Phone AHT": "11:43"},
-            {"Agent Name": "Maryjo Lucas", "Total Weighted Score": 0.896585802, "Overall QA": "83%", "Overall CSAT %": "93%", "Schedule Adherence": "89%", "Solved Tickets Per Hour": "2.1", "Utilization %": "88%", "1on1 %": "100%", "Net C/R per Ticket": "$1.85", "Phone AHT": "09:16"},
-            {"Agent Name": "Melisa Pacano", "Total Weighted Score": 0.915157998, "Overall QA": "96%", "Overall CSAT %": "88%", "Schedule Adherence": "90%", "Solved Tickets Per Hour": "2.3", "Utilization %": "88%", "1on1 %": "100%", "Net C/R per Ticket": "$1.50", "Phone AHT": "11:23"},
-            {"Agent Name": "Monica Guevarra", "Total Weighted Score": 0.830302137, "Overall QA": "82%", "Overall CSAT %": "85%", "Schedule Adherence": "90%", "Solved Tickets Per Hour": "2.8", "Utilization %": "88%", "1on1 %": "73%", "Net C/R per Ticket": "$1.91", "Phone AHT": "13:35"},
-            {"Agent Name": "Rodrigo Yturralde", "Total Weighted Score": 0.91255303, "Overall QA": "80%", "Overall CSAT %": "81%", "Schedule Adherence": "86%", "Solved Tickets Per Hour": "2.7", "Utilization %": "86%", "1on1 %": "100%", "Net C/R per Ticket": "$0.46", "Phone AHT": "13:01"},
-            {"Agent Name": "Tin D", "Total Weighted Score": 0.90482117, "Overall QA": "81%", "Overall CSAT %": "96%", "Schedule Adherence": "93%", "Solved Tickets Per Hour": "3.0", "Utilization %": "84%", "1on1 %": "100%", "Net C/R per Ticket": "$1.53", "Phone AHT": "11:29"},
-            {"Agent Name": "Tracy Lukeman", "Total Weighted Score": 0.85125306, "Overall QA": "70%", "Overall CSAT %": "80%", "Schedule Adherence": "83%", "Solved Tickets Per Hour": "1.9", "Utilization %": "70%", "1on1 %": "100%", "Net C/R per Ticket": "$2.14", "Phone AHT": "08:38"}
-        ];
+        let phoneData = [{"Agent Name":"Ara Mae Cabactulan","Total Weighted Score":0.864436352,"Overall QA":"82%","Overall CSAT %":"68%","Schedule Adherence":"89%","Solved Tickets Per Hour":"3.0","Utilization %":"86%","1on1 %":"100%","Net C/R per Ticket":"$1.57","Phone AHT":"09:22"},{"Agent Name":"Estefhanie Mae Morcozo","Total Weighted Score":0.935299238,"Overall QA":"79%","Overall CSAT %":"88%","Schedule Adherence":"85%","Solved Tickets Per Hour":"2.3","Utilization %":"84%","1on1 %":"91%","Net C/R per Ticket":"$0.88","Phone AHT":"09:21"},{"Agent Name":"Flordeliza Lopez","Total Weighted Score":0.807320775,"Overall QA":"85%","Overall CSAT %":"77%","Schedule Adherence":"95%","Solved Tickets Per Hour":"2.6","Utilization %":"88%","1on1 %":"100%","Net C/R per Ticket":"$4.29","Phone AHT":"08:16"},{"Agent Name":"Giselle Ann Bonifacio","Total Weighted Score":0.871108564,"Overall QA":"80%","Overall CSAT %":"89%","Schedule Adherence":"94%","Solved Tickets Per Hour":"2.1","Utilization %":"87%","1on1 %":"100%","Net C/R per Ticket":"$2.39","Phone AHT":"11:05"},{"Agent Name":"Jam Dobli","Total Weighted Score":0.913252928,"Overall QA":"89%","Overall CSAT %":"96%","Schedule Adherence":"79%","Solved Tickets Per Hour":"2.1","Utilization %":"87%","1on1 %":"100%","Net C/R per Ticket":"$0.64","Phone AHT":"10:14"},{"Agent Name":"Jerico Fuente","Total Weighted Score":0.927777468,"Overall QA":"89%","Overall CSAT %":"84%","Schedule Adherence":"68%","Solved Tickets Per Hour":"2.8","Utilization %":"84%","1on1 %":"100%","Net C/R per Ticket":"$0.99","Phone AHT":"09:52"},{"Agent Name":"Jessa Ann Cueto","Total Weighted Score":0.925388804,"Overall QA":"89%","Overall CSAT %":"87%","Schedule Adherence":"86%","Solved Tickets Per Hour":"2.1","Utilization %":"85%","1on1 %":"100%","Net C/R per Ticket":"$1.42","Phone AHT":"08:58"},{"Agent Name":"Jinalyn Cailing","Total Weighted Score":0.913781559,"Overall QA":"85%","Overall CSAT %":"62%","Schedule Adherence":"85%","Solved Tickets Per Hour":"2.3","Utilization %":"87%","1on1 %":"100%","Net C/R per Ticket":"$0.62","Phone AHT":"09:23"},{"Agent Name":"Joefrey Talabon","Total Weighted Score":0.91138699,"Overall QA":"77%","Overall CSAT %":"81%","Schedule Adherence":"77%","Solved Tickets Per Hour":"2.0","Utilization %":"88%","1on1 %":"100%","Net C/R per Ticket":"$0.88","Phone AHT":"11:21"},{"Agent Name":"Keith Maicon","Total Weighted Score":0.843307372,"Overall QA":"80%","Overall CSAT %":"91%","Schedule Adherence":"81%","Solved Tickets Per Hour":"1.7","Utilization %":"87%","1on1 %":"91%","Net C/R per Ticket":"$0.53","Phone AHT":"13:23"},{"Agent Name":"Kent David Garcia","Total Weighted Score":0.933855927,"Overall QA":"74%","Overall CSAT %":"95%","Schedule Adherence":"87%","Solved Tickets Per Hour":"2.4","Utilization %":"84%","1on1 %":"100%","Net C/R per Ticket":"$0.08","Phone AHT":"06:25"},{"Agent Name":"Lorena Layao","Total Weighted Score":0.876813237,"Overall QA":"79%","Overall CSAT %":"89%","Schedule Adherence":"84%","Solved Tickets Per Hour":"2.7","Utilization %":"86%","1on1 %":"100%","Net C/R per Ticket":"$1.65","Phone AHT":"11:43"},{"Agent Name":"Maryjo Lucas","Total Weighted Score":0.896585802,"Overall QA":"83%","Overall CSAT %":"93%","Schedule Adherence":"89%","Solved Tickets Per Hour":"2.1","Utilization %":"88%","1on1 %":"100%","Net C/R per Ticket":"$1.85","Phone AHT":"09:16"},{"Agent Name":"Melisa Pacano","Total Weighted Score":0.915157998,"Overall QA":"96%","Overall CSAT %":"88%","Schedule Adherence":"90%","Solved Tickets Per Hour":"2.3","Utilization %":"88%","1on1 %":"100%","Net C/R per Ticket":"$1.50","Phone AHT":"11:23"},{"Agent Name":"Monica Guevarra","Total Weighted Score":0.830302137,"Overall QA":"82%","Overall CSAT %":"85%","Schedule Adherence":"90%","Solved Tickets Per Hour":"2.8","Utilization %":"88%","1on1 %":"73%","Net C/R per Ticket":"$1.91","Phone AHT":"13:35"},{"Agent Name":"Rodrigo Yturralde","Total Weighted Score":0.91255303,"Overall QA":"80%","Overall CSAT %":"81%","Schedule Adherence":"86%","Solved Tickets Per Hour":"2.7","Utilization %":"86%","1on1 %":"100%","Net C/R per Ticket":"$0.46","Phone AHT":"13:01"},{"Agent Name":"Tin D","Total Weighted Score":0.90482117,"Overall QA":"81%","Overall CSAT %":"96%","Schedule Adherence":"93%","Solved Tickets Per Hour":"3.0","Utilization %":"84%","1on1 %":"100%","Net C/R per Ticket":"$1.53","Phone AHT":"11:29"},{"Agent Name":"Tracy Lukeman","Total Weighted Score":0.85125306,"Overall QA":"70%","Overall CSAT %":"80%","Schedule Adherence":"83%","Solved Tickets Per Hour":"1.9","Utilization %":"70%","1on1 %":"100%","Net C/R per Ticket":"$2.14","Phone AHT":"08:38"}];
 
-        const emailData = [
-            {"Agent Name": "Abby Payad", "Total Weighted Score": 0.702049397, "Overall QA": "86%", "Overall CSAT %": "80%", "Schedule Adherence": "54%", "Solved Tickets Per Hour": "1.8", "Utilization %": "74%", "1on1 %": "100%", "Net C/R per Ticket": "$1.98", "Public Updates AHT": "05:14"},
-            {"Agent Name": "Albert DeJesus", "Total Weighted Score": 0.719004477, "Overall QA": "90%", "Overall CSAT %": "53%", "Schedule Adherence": "93%", "Solved Tickets Per Hour": "3.1", "Utilization %": "73%", "1on1 %": "100%", "Net C/R per Ticket": "$1.96", "Public Updates AHT": "05:01"},
-            {"Agent Name": "Anthony Malicsi", "Total Weighted Score": 0.721946746, "Overall QA": "83%", "Overall CSAT %": "86%", "Schedule Adherence": "50%", "Solved Tickets Per Hour": "2.0", "Utilization %": "68%", "1on1 %": "100%", "Net C/R per Ticket": "$1.50", "Public Updates AHT": "04:13"},
-            {"Agent Name": "Darlene Rowell", "Total Weighted Score": 0.769985414, "Overall QA": "93%", "Overall CSAT %": "73%", "Schedule Adherence": "96%", "Solved Tickets Per Hour": "3.1", "Utilization %": "71%", "1on1 %": "100%", "Net C/R per Ticket": "$1.61", "Public Updates AHT": "05:09"},
-            {"Agent Name": "Mj Marcos", "Total Weighted Score": 0.790398856, "Overall QA": "96%", "Overall CSAT %": "86%", "Schedule Adherence": "87%", "Solved Tickets Per Hour": "2.3", "Utilization %": "62%", "1on1 %": "100%", "Net C/R per Ticket": "$1.42", "Public Updates AHT": "04:10"},
-            {"Agent Name": "Sean Estrera", "Total Weighted Score": 0.779943212, "Overall QA": "95%", "Overall CSAT %": "87%", "Schedule Adherence": "98%", "Solved Tickets Per Hour": "2.1", "Utilization %": "72%", "1on1 %": "100%", "Net C/R per Ticket": "$1.72", "Public Updates AHT": "03:41"},
-            {"Agent Name": "Shecky May Nillama", "Total Weighted Score": 0.743048669, "Overall QA": "94%", "Overall CSAT %": "72%", "Schedule Adherence": "100%", "Solved Tickets Per Hour": "2.6", "Utilization %": "67%", "1on1 %": "100%", "Net C/R per Ticket": "$2.20", "Public Updates AHT": "03:01"}
-        ];
+        let emailData = [{"Agent Name":"Abby Payad","Total Weighted Score":0.702049397,"Overall QA":"86%","Overall CSAT %":"80%","Schedule Adherence":"54%","Solved Tickets Per Hour":"1.8","Utilization %":"74%","1on1 %":"100%","Net C/R per Ticket":"$1.98","Public Updates AHT":"05:14"},{"Agent Name":"Albert DeJesus","Total Weighted Score":0.719004477,"Overall QA":"90%","Overall CSAT %":"53%","Schedule Adherence":"93%","Solved Tickets Per Hour":"3.1","Utilization %":"73%","1on1 %":"100%","Net C/R per Ticket":"$1.96","Public Updates AHT":"05:01"},{"Agent Name":"Anthony Malicsi","Total Weighted Score":0.721946746,"Overall QA":"83%","Overall CSAT %":"86%","Schedule Adherence":"50%","Solved Tickets Per Hour":"2.0","Utilization %":"68%","1on1 %":"100%","Net C/R per Ticket":"$1.50","Public Updates AHT":"04:13"},{"Agent Name":"Darlene Rowell","Total Weighted Score":0.769985414,"Overall QA":"93%","Overall CSAT %":"73%","Schedule Adherence":"96%","Solved Tickets Per Hour":"3.1","Utilization %":"71%","1on1 %":"100%","Net C/R per Ticket":"$1.61","Public Updates AHT":"05:09"},{"Agent Name":"Mj Marcos","Total Weighted Score":0.790398856,"Overall QA":"96%","Overall CSAT %":"86%","Schedule Adherence":"87%","Solved Tickets Per Hour":"2.3","Utilization %":"62%","1on1 %":"100%","Net C/R per Ticket":"$1.42","Public Updates AHT":"04:10"},{"Agent Name":"Sean Estrera","Total Weighted Score":0.779943212,"Overall QA":"95%","Overall CSAT %":"87%","Schedule Adherence":"98%","Solved Tickets Per Hour":"2.1","Utilization %":"72%","1on1 %":"100%","Net C/R per Ticket":"$1.72","Public Updates AHT":"03:41"},{"Agent Name":"Shecky May Nillama","Total Weighted Score":0.743048669,"Overall QA":"94%","Overall CSAT %":"72%","Schedule Adherence":"100%","Solved Tickets Per Hour":"2.6","Utilization %":"67%","1on1 %":"100%","Net C/R per Ticket":"$2.20","Public Updates AHT":"03:01"}];
 
-        const chatData = [
-            {"Agent Name": "Daphne Sungalia", "Total Weighted Score": 0.614014031, "Overall QA": "89%", "Overall CSAT %": "55%", "Schedule Adherence": "95%", "Solved Tickets Per Hour": "2.0", "Utilization %": "78%", "1on1 %": "100%", "Net C/R per Ticket": "$2.47", "Chat AHT": "13:57"},
-            {"Agent Name": "Hafi Macabangon", "Total Weighted Score": 0.63218281, "Overall QA": "91%", "Overall CSAT %": "56%", "Schedule Adherence": "88%", "Solved Tickets Per Hour": "2.0", "Utilization %": "77%", "1on1 %": "100%", "Net C/R per Ticket": "$1.81", "Chat AHT": "15:17"},
-            {"Agent Name": "Jesarah Peregrino", "Total Weighted Score": 0.654460753, "Overall QA": "89%", "Overall CSAT %": "79%", "Schedule Adherence": "74%", "Solved Tickets Per Hour": "1.8", "Utilization %": "76%", "1on1 %": "100%", "Net C/R per Ticket": "$1.66", "Chat AHT": "15:09"},
-            {"Agent Name": "Katrina Hechanova", "Total Weighted Score": 0.660288645, "Overall QA": "98%", "Overall CSAT %": "87%", "Schedule Adherence": "95%", "Solved Tickets Per Hour": "2.4", "Utilization %": "75%", "1on1 %": "100%", "Net C/R per Ticket": "$2.59", "Chat AHT": "12:40"},
-            {"Agent Name": "Mhea Delfino", "Total Weighted Score": 0.66223454, "Overall QA": "94%", "Overall CSAT %": "67%", "Schedule Adherence": "103%", "Solved Tickets Per Hour": "2.5", "Utilization %": "59%", "1on1 %": "100%", "Net C/R per Ticket": "$2.15", "Chat AHT": "12:19"},
-            {"Agent Name": "Princh Barnuevo", "Total Weighted Score": 0.64798564, "Overall QA": "91%", "Overall CSAT %": "62%", "Schedule Adherence": "99%", "Solved Tickets Per Hour": "2.4", "Utilization %": "73%", "1on1 %": "100%", "Net C/R per Ticket": "$2.45", "Chat AHT": "11:22"},
-            {"Agent Name": "Sol Pantinople", "Total Weighted Score": 0.701591734, "Overall QA": "92%", "Overall CSAT %": "77%", "Schedule Adherence": "101%", "Solved Tickets Per Hour": "3.1", "Utilization %": "77%", "1on1 %": "100%", "Net C/R per Ticket": "$1.69", "Chat AHT": "12:10"},
-            {"Agent Name": "Win Delgado", "Total Weighted Score": 0.650744727, "Overall QA": "93%", "Overall CSAT %": "64%", "Schedule Adherence": "115%", "Solved Tickets Per Hour": "2.0", "Utilization %": "84%", "1on1 %": "100%", "Net C/R per Ticket": "$2.29", "Chat AHT": "12:24"}
-        ];
-
-        const channelData = {
-            phone: phoneData,
-            email: emailData,
-            chat: chatData
-        };
+        let chatData = [{"Agent Name":"Daphne Sungalia","Total Weighted Score":0.614014031,"Overall QA":"89%","Overall CSAT %":"55%","Schedule Adherence":"95%","Solved Tickets Per Hour":"2.0","Utilization %":"78%","1on1 %":"100%","Net C/R per Ticket":"$2.47","Chat AHT":"13:57"},{"Agent Name":"Hafi Macabangon","Total Weighted Score":0.63218281,"Overall QA":"91%","Overall CSAT %":"56%","Schedule Adherence":"88%","Solved Tickets Per Hour":"2.0","Utilization %":"77%","1on1 %":"100%","Net C/R per Ticket":"$1.81","Chat AHT":"15:17"},{"Agent Name":"Jesarah Peregrino","Total Weighted Score":0.654460753,"Overall QA":"89%","Overall CSAT %":"79%","Schedule Adherence":"74%","Solved Tickets Per Hour":"1.8","Utilization %":"76%","1on1 %":"100%","Net C/R per Ticket":"$1.66","Chat AHT":"15:09"},{"Agent Name":"Katrina Hechanova","Total Weighted Score":0.660288645,"Overall QA":"98%","Overall CSAT %":"87%","Schedule Adherence":"95%","Solved Tickets Per Hour":"2.4","Utilization %":"75%","1on1 %":"100%","Net C/R per Ticket":"$2.59","Chat AHT":"12:40"},{"Agent Name":"Mhea Delfino","Total Weighted Score":0.66223454,"Overall QA":"94%","Overall CSAT %":"67%","Schedule Adherence":"103%","Solved Tickets Per Hour":"2.5","Utilization %":"59%","1on1 %":"100%","Net C/R per Ticket":"$2.15","Chat AHT":"12:19"},{"Agent Name":"Princh Barnuevo","Total Weighted Score":0.64798564,"Overall QA":"91%","Overall CSAT %":"62%","Schedule Adherence":"99%","Solved Tickets Per Hour":"2.4","Utilization %":"73%","1on1 %":"100%","Net C/R per Ticket":"$2.45","Chat AHT":"11:22"},{"Agent Name":"Sol Pantinople","Total Weighted Score":0.701591734,"Overall QA":"92%","Overall CSAT %":"77%","Schedule Adherence":"101%","Solved Tickets Per Hour":"3.1","Utilization %":"77%","1on1 %":"100%","Net C/R per Ticket":"$1.69","Chat AHT":"12:10"},{"Agent Name":"Win Delgado","Total Weighted Score":0.650744727,"Overall QA":"93%","Overall CSAT %":"64%","Schedule Adherence":"115%","Solved Tickets Per Hour":"2.0","Utilization %":"84%","1on1 %":"100%","Net C/R per Ticket":"$2.29","Chat AHT":"12:24"}];
 
         let currentChannel = 'phone';
-        let visibleMetrics = {
-            qa: true,
-            csat: true,
-            schedule: true,
-            tickets: true,
-            utilization: true,
-            aht: true,
-            '1on1': true,
-            netcr: true
-        };
+
+        function getFilters() {
+            return {
+                qa: document.getElementById('filter-qa').checked,
+                csat: document.getElementById('filter-csat').checked,
+                schedule: document.getElementById('filter-schedule').checked,
+                tickets: document.getElementById('filter-tickets').checked,
+                utilization: document.getElementById('filter-utilization').checked,
+                aht: document.getElementById('filter-aht').checked,
+                '1on1': document.getElementById('filter-1on1').checked,
+                netcr: document.getElementById('filter-netcr').checked
+            };
+        }
 
         function getMedalColor(rank) {
-            if (rank === 1) return '#ffd700';
-            if (rank === 2) return '#c0c0c0';
-            if (rank === 3) return '#cd7f32';
-            return '#64748b';
+            return rank === 1 ? '#ffd700' : rank === 2 ? '#c0c0c0' : rank === 3 ? '#cd7f32' : '#64748b';
         }
 
         function getScoreColor(score) {
-            if (score >= 0.85) return '#10b981';
-            if (score >= 0.75) return '#3b82f6';
-            if (score >= 0.65) return '#f59e0b';
-            return '#ef4444';
+            return score >= 0.85 ? '#10b981' : score >= 0.75 ? '#3b82f6' : score >= 0.65 ? '#f59e0b' : '#ef4444';
         }
 
-        function calculateWeightedScore(agent) {
-            // Check if all metrics are selected
-            const allMetricsSelected = visibleMetrics.qa && visibleMetrics.csat && 
-                                      visibleMetrics.schedule && visibleMetrics.tickets && 
-                                      visibleMetrics.utilization && visibleMetrics.aht && 
-                                      visibleMetrics['1on1'] && visibleMetrics.netcr;
+        function calculateScore(agent) {
+            const f = getFilters();
+            const all = f.qa && f.csat && f.schedule && f.tickets && f.utilization && f.aht && f['1on1'] && f.netcr;
             
-            // If all metrics are selected, use the original Total Weighted Score from the CSV
-            if (allMetricsSelected) {
-                return agent['Total Weighted Score'];
-            }
+            if (all) return parseFloat(agent['Total Weighted Score']) || 0;
             
-            // Otherwise, recalculate based on selected metrics only
-            let totalScore = 0;
-            let metricsCount = 0;
+            let sum = 0, cnt = 0;
+            const pct = (v) => v && v.endsWith('%') ? parseFloat(v) / 100 : 0;
             
-            const ahtKey = currentChannel === 'phone' ? 'Phone AHT' : 
-                          currentChannel === 'email' ? 'Public Updates AHT' : 'Chat AHT';
+            if (f.qa) { sum += pct(agent['Overall QA']); cnt++; }
+            if (f.csat) { sum += pct(agent['Overall CSAT %']); cnt++; }
+            if (f.schedule) { sum += pct(agent['Schedule Adherence']); cnt++; }
+            if (f.utilization) { sum += pct(agent['Utilization %']); cnt++; }
+            if (f['1on1']) { sum += pct(agent['1on1 %']); cnt++; }
+            if (f.tickets) { sum += (parseFloat(agent['Solved Tickets Per Hour']) || 0) / 4; cnt++; }
             
-            // Helper function to parse percentage strings
-            function parsePercent(value) {
-                if (typeof value === 'string' && value.endsWith('%')) {
-                    return parseFloat(value) / 100;
-                }
-                return parseFloat(value) || 0;
-            }
-            
-            // Helper function to parse time strings (MM:SS format) - lower is better, so invert
-            function parseTime(value) {
-                if (typeof value === 'string' && value.includes(':')) {
-                    const [minutes, seconds] = value.split(':').map(Number);
-                    const totalSeconds = (minutes * 60) + seconds;
-                    // Normalize: assume max is 15 minutes (900 seconds), min is 3 minutes (180 seconds)
-                    // Invert so lower time = higher score
-                    const normalized = 1 - ((totalSeconds - 180) / (900 - 180));
-                    return Math.max(0, Math.min(1, normalized));
-                }
-                return 0;
-            }
-            
-            // Helper function to parse dollar amounts - lower is better for C/R, so invert
-            function parseDollar(value) {
-                if (typeof value === 'string' && value.startsWith('$')) {
-                    const amount = parseFloat(value.substring(1));
-                    // Normalize: assume max is $5, min is $0
-                    // Invert so lower cost = higher score
-                    const normalized = 1 - (amount / 5);
-                    return Math.max(0, Math.min(1, normalized));
-                }
-                return 0;
-            }
-            
-            // Helper function to parse tickets per hour - higher is better
-            function parseTickets(value) {
-                const num = parseFloat(value) || 0;
-                // Normalize: assume max is 4, min is 1
-                return Math.max(0, Math.min(1, (num - 1) / 3));
-            }
-            
-            if (visibleMetrics.qa) {
-                totalScore += parsePercent(agent['Overall QA']);
-                metricsCount++;
-            }
-            
-            if (visibleMetrics.csat) {
-                totalScore += parsePercent(agent['Overall CSAT %']);
-                metricsCount++;
-            }
-            
-            if (visibleMetrics.schedule) {
-                totalScore += parsePercent(agent['Schedule Adherence']);
-                metricsCount++;
-            }
-            
-            if (visibleMetrics.tickets) {
-                totalScore += parseTickets(agent['Solved Tickets Per Hour']);
-                metricsCount++;
-            }
-            
-            if (visibleMetrics.utilization) {
-                totalScore += parsePercent(agent['Utilization %']);
-                metricsCount++;
-            }
-            
-            if (visibleMetrics.aht) {
-                totalScore += parseTime(agent[ahtKey]);
-                metricsCount++;
-            }
-            
-            if (visibleMetrics['1on1']) {
-                totalScore += parsePercent(agent['1on1 %']);
-                metricsCount++;
-            }
-            
-            if (visibleMetrics.netcr) {
-                totalScore += parseDollar(agent['Net C/R per Ticket']);
-                metricsCount++;
-            }
-            
-            return metricsCount > 0 ? totalScore / metricsCount : 0;
+            return cnt > 0 ? sum / cnt : 0;
         }
 
-        function setChannel(channel) {
-            currentChannel = channel;
-            
-            // Update button styles
-            ['phone', 'email', 'chat'].forEach(ch => {
-                const btn = document.getElementById(`btn-${ch}`);
-                if (ch === channel) {
-                    btn.className = 'px-8 py-3 rounded-xl font-semibold transition-all bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/50 scale-105 border border-cyan-300';
-                } else {
-                    btn.className = 'px-8 py-3 rounded-xl font-semibold transition-all bg-white/70 backdrop-blur-sm text-slate-700 hover:bg-white/90 border border-white/30';
-                }
-            });
-            
-            renderRankings();
-        }
-
-        function updateMetricFilters() {
-            visibleMetrics.qa = document.getElementById('filter-qa').checked;
-            visibleMetrics.csat = document.getElementById('filter-csat').checked;
-            visibleMetrics.schedule = document.getElementById('filter-schedule').checked;
-            visibleMetrics.tickets = document.getElementById('filter-tickets').checked;
-            visibleMetrics.utilization = document.getElementById('filter-utilization').checked;
-            visibleMetrics.aht = document.getElementById('filter-aht').checked;
-            visibleMetrics['1on1'] = document.getElementById('filter-1on1').checked;
-            visibleMetrics.netcr = document.getElementById('filter-netcr').checked;
-            
-            renderRankings();
-        }
-
-        function selectAllMetrics() {
-            ['qa', 'csat', 'schedule', 'tickets', 'utilization', 'aht', '1on1', 'netcr'].forEach(metric => {
-                const id = metric === '1on1' ? 'filter-1on1' : `filter-${metric}`;
-                document.getElementById(id).checked = true;
-                visibleMetrics[metric] = true;
-            });
-            renderRankings();
-        }
-
-        function deselectAllMetrics() {
-            ['qa', 'csat', 'schedule', 'tickets', 'utilization', 'aht', '1on1', 'netcr'].forEach(metric => {
-                const id = metric === '1on1' ? 'filter-1on1' : `filter-${metric}`;
-                document.getElementById(id).checked = false;
-                visibleMetrics[metric] = false;
+        function setChannel(ch) {
+            currentChannel = ch;
+            ['phone','email','chat'].forEach(c => {
+                const btn = document.getElementById(`btn-${c}`);
+                btn.className = c === ch 
+                    ? 'px-8 py-3 rounded-xl font-semibold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg scale-105'
+                    : 'px-8 py-3 rounded-xl font-semibold bg-white/70 text-slate-700 hover:bg-white/90';
             });
             renderRankings();
         }
 
         function renderRankings() {
-            const data = channelData[currentChannel]
-                .filter(agent => agent['Total Weighted Score'] > 0)
-                .map(agent => ({
-                    ...agent,
-                    calculatedScore: calculateWeightedScore(agent)
-                }))
-                .sort((a, b) => b.calculatedScore - a.calculatedScore);
+            const dataMap = { phone: phoneData, email: emailData, chat: chatData };
+            const data = dataMap[currentChannel].map(a => ({ ...a, score: calculateScore(a) })).sort((a,b) => b.score - a.score);
+            const f = getFilters();
             
             const container = document.getElementById('rankings-container');
             container.innerHTML = '';
             
-            const ahtKey = currentChannel === 'phone' ? 'Phone AHT' : 
-                          currentChannel === 'email' ? 'Public Updates AHT' : 'Chat AHT';
-            const ahtLabel = currentChannel === 'phone' ? 'Phone AHT' : 
-                            currentChannel === 'email' ? 'Email AHT' : 'Chat AHT';
+            const ahtKey = currentChannel === 'phone' ? 'Phone AHT' : currentChannel === 'email' ? 'Public Updates AHT' : 'Chat AHT';
+            const ahtLbl = currentChannel === 'phone' ? 'Phone AHT' : currentChannel === 'email' ? 'Email AHT' : 'Chat AHT';
             
-            data.forEach((agent, index) => {
-                const rank = index + 1;
-                const medalColor = getMedalColor(rank);
-                const scoreColor = getScoreColor(agent.calculatedScore);
+            data.forEach((agent, i) => {
+                const rank = i + 1;
+                let m = '';
                 
-                // Build metrics HTML based on visible metrics
-                let metricsHTML = '';
+                if (f.qa) m += `<div class="bg-white p-3 rounded-lg border border-purple-200"><div class="text-xs text-purple-600 font-semibold">QA</div><div class="text-lg font-bold text-purple-700">${agent['Overall QA']}</div></div>`;
+                if (f.csat) m += `<div class="bg-white p-3 rounded-lg border border-cyan-200"><div class="text-xs text-cyan-600 font-semibold">CSAT</div><div class="text-lg font-bold text-cyan-700">${agent['Overall CSAT %']}</div></div>`;
+                if (f.schedule) m += `<div class="bg-white p-3 rounded-lg border border-green-200"><div class="text-xs text-green-600 font-semibold">Schedule</div><div class="text-lg font-bold text-green-700">${agent['Schedule Adherence']}</div></div>`;
+                if (f.tickets) m += `<div class="bg-white p-3 rounded-lg border border-blue-200"><div class="text-xs text-blue-600 font-semibold">Tickets/Hr</div><div class="text-lg font-bold text-blue-700">${agent['Solved Tickets Per Hour']}</div></div>`;
+                if (f.utilization) m += `<div class="bg-white p-3 rounded-lg border border-pink-200"><div class="text-xs text-pink-600 font-semibold">Utilization</div><div class="text-lg font-bold text-pink-700">${agent['Utilization %']}</div></div>`;
+                if (f.aht) m += `<div class="bg-white p-3 rounded-lg border border-amber-200"><div class="text-xs text-amber-600 font-semibold">${ahtLbl}</div><div class="text-lg font-bold text-amber-700">${agent[ahtKey] || 'N/A'}</div></div>`;
+                if (f['1on1']) m += `<div class="bg-white p-3 rounded-lg border border-indigo-200"><div class="text-xs text-indigo-600 font-semibold">1-on-1</div><div class="text-lg font-bold text-indigo-700">${agent['1on1 %']}</div></div>`;
+                if (f.netcr) m += `<div class="bg-white p-3 rounded-lg border border-rose-200"><div class="text-xs text-rose-600 font-semibold">Net C/R</div><div class="text-lg font-bold text-rose-700">${agent['Net C/R per Ticket']}</div></div>`;
                 
-                if (visibleMetrics.qa) {
-                    metricsHTML += `
-                        <div class="bg-white p-3 rounded-lg border border-purple-200">
-                            <div class="text-xs text-purple-600 font-semibold mb-1">QA Score</div>
-                            <div class="text-lg font-bold text-purple-700">${agent['Overall QA']}</div>
-                        </div>`;
-                }
-                
-                if (visibleMetrics.csat) {
-                    metricsHTML += `
-                        <div class="bg-white p-3 rounded-lg border border-cyan-200">
-                            <div class="text-xs text-cyan-600 font-semibold mb-1">CSAT</div>
-                            <div class="text-lg font-bold text-cyan-700">${agent['Overall CSAT %']}</div>
-                        </div>`;
-                }
-                
-                if (visibleMetrics.schedule) {
-                    metricsHTML += `
-                        <div class="bg-white p-3 rounded-lg border border-green-200">
-                            <div class="text-xs text-green-600 font-semibold mb-1">Schedule</div>
-                            <div class="text-lg font-bold text-green-700">${agent['Schedule Adherence']}</div>
-                        </div>`;
-                }
-                
-                if (visibleMetrics.tickets) {
-                    metricsHTML += `
-                        <div class="bg-white p-3 rounded-lg border border-blue-200">
-                            <div class="text-xs text-blue-600 font-semibold mb-1">Tickets/Hr</div>
-                            <div class="text-lg font-bold text-blue-700">${agent['Solved Tickets Per Hour']}</div>
-                        </div>`;
-                }
-                
-                if (visibleMetrics.utilization) {
-                    metricsHTML += `
-                        <div class="bg-white p-3 rounded-lg border border-pink-200">
-                            <div class="text-xs text-pink-600 font-semibold mb-1">Utilization</div>
-                            <div class="text-lg font-bold text-pink-700">${agent['Utilization %']}</div>
-                        </div>`;
-                }
-                
-                if (visibleMetrics.aht) {
-                    metricsHTML += `
-                        <div class="bg-white p-3 rounded-lg border border-amber-200">
-                            <div class="text-xs text-amber-600 font-semibold mb-1">${ahtLabel}</div>
-                            <div class="text-lg font-bold text-amber-700">${agent[ahtKey]}</div>
-                        </div>`;
-                }
-                
-                if (visibleMetrics['1on1']) {
-                    metricsHTML += `
-                        <div class="bg-white p-3 rounded-lg border border-indigo-200">
-                            <div class="text-xs text-indigo-600 font-semibold mb-1">1-on-1 %</div>
-                            <div class="text-lg font-bold text-indigo-700">${agent['1on1 %']}</div>
-                        </div>`;
-                }
-                
-                if (visibleMetrics.netcr) {
-                    metricsHTML += `
-                        <div class="bg-white p-3 rounded-lg border border-rose-200">
-                            <div class="text-xs text-rose-600 font-semibold mb-1">Net C/R</div>
-                            <div class="text-lg font-bold text-rose-700">${agent['Net C/R per Ticket']}</div>
-                        </div>`;
-                }
-                
-                const card = document.createElement('div');
-                card.className = 'p-5 rounded-xl bg-white/80 backdrop-blur-md border-2 border-white/30 hover:border-cyan-400 hover:bg-white/90 transition-all shadow-lg';
-                
-                card.innerHTML = `
+                const div = document.createElement('div');
+                div.className = 'p-5 rounded-xl bg-white/80 border-2 border-white/30 hover:border-cyan-400 transition-all shadow-lg';
+                div.innerHTML = `
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-4">
-                            <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-white text-xl shadow-lg" style="background-color: ${medalColor}">
-                                ${rank}
-                            </div>
-                            <div>
-                                <div class="font-bold text-slate-800 text-xl">
-                                    ${agent['Agent Name']}
-                                </div>
-                            </div>
+                            <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-white text-xl shadow-lg" style="background-color:${getMedalColor(rank)}">${rank}</div>
+                            <div class="font-bold text-slate-800 text-xl">${agent['Agent Name']}</div>
                         </div>
                         <div class="text-right">
-                            <div class="text-3xl font-bold" style="color: ${scoreColor}">
-                                ${(agent.calculatedScore * 100).toFixed(1)}%
-                            </div>
-                            <div class="text-xs text-slate-500 font-semibold">TOTAL WEIGHTED SCORE</div>
+                            <div class="text-3xl font-bold" style="color:${getScoreColor(agent.score)}">${(agent.score * 100).toFixed(1)}%</div>
+                            <div class="text-xs text-slate-500 font-semibold">TOTAL SCORE</div>
                         </div>
                     </div>
-                    
-                    <div class="grid grid-cols-4 gap-3">
-                        ${metricsHTML}
-                    </div>
-                `;
-                
-                container.appendChild(card);
+                    <div class="grid grid-cols-4 gap-3">${m}</div>`;
+                container.appendChild(div);
             });
             
-            // Update summary stats
             document.getElementById('stat-total').textContent = data.length;
             document.getElementById('stat-channel').textContent = currentChannel;
-            
             if (data.length > 0) {
-                const avgScore = data.reduce((acc, a) => acc + a.calculatedScore, 0) / data.length;
-                document.getElementById('stat-average').textContent = (avgScore * 100).toFixed(1) + '%';
-                document.getElementById('stat-top').textContent = (data[0].calculatedScore * 100).toFixed(1) + '%';
-            } else {
-                document.getElementById('stat-average').textContent = '0%';
-                document.getElementById('stat-top').textContent = '0%';
+                document.getElementById('stat-average').textContent = ((data.reduce((a,b) => a + b.score, 0) / data.length) * 100).toFixed(1) + '%';
+                document.getElementById('stat-top').textContent = (data[0].score * 100).toFixed(1) + '%';
             }
         }
 
         function downloadCSV() {
-            const data = channelData[currentChannel]
-                .filter(agent => agent['Total Weighted Score'] > 0)
-                .map(agent => ({
-                    ...agent,
-                    calculatedScore: calculateWeightedScore(agent)
-                }))
-                .sort((a, b) => b.calculatedScore - a.calculatedScore);
+            const data = (currentChannel === 'phone' ? phoneData : currentChannel === 'email' ? emailData : chatData)
+                .map(a => ({ ...a, score: calculateScore(a) }))
+                .sort((a,b) => b.score - a.score);
             
-            const headers = ['Rank', 'Agent Name', 'Total Weighted Score', 'Overall QA', 'Overall CSAT %', 
-                           'Schedule Adherence', 'Solved Tickets Per Hour', 'Utilization %', '1on1 %', 'Net C/R per Ticket'];
+            const rows = data.map((a,i) => [i+1, a['Agent Name'], (a.score*100).toFixed(2)+'%', a['Overall QA'], a['Overall CSAT %'], a['Schedule Adherence'], a['Solved Tickets Per Hour'], a['Utilization %'], a['1on1 %'], a['Net C/R per Ticket']]);
+            const csv = [['Rank','Agent','Score','QA','CSAT','Schedule','Tickets/Hr','Util','1on1','NetCR'], ...rows].map(r => r.join(',')).join('\n');
             
-            const rows = data.map((agent, index) => [
-                index + 1,
-                agent['Agent Name'],
-                (agent.calculatedScore * 100).toFixed(2) + '%',
-                agent['Overall QA'],
-                agent['Overall CSAT %'],
-                agent['Schedule Adherence'],
-                agent['Solved Tickets Per Hour'],
-                agent['Utilization %'],
-                agent['1on1 %'],
-                agent['Net C/R per Ticket']
-            ]);
-            
-            const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
+            const blob = new Blob([csv], {type:'text/csv'});
             const a = document.createElement('a');
-            a.href = url;
+            a.href = URL.createObjectURL(blob);
             a.download = `${currentChannel}_rankings.csv`;
             a.click();
         }
 
-        // Initialize
+        function openUploadModal() {
+            document.getElementById('upload-modal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+            document.getElementById('upload-status').textContent = '';
+        }
+
+        function selectAll() {
+            ['qa','csat','schedule','tickets','utilization','aht','1on1','netcr'].forEach(m => {
+                document.getElementById(m === '1on1' ? 'filter-1on1' : `filter-${m}`).checked = true;
+            });
+            renderRankings();
+        }
+
+        function deselectAll() {
+            ['qa','csat','schedule','tickets','utilization','aht','1on1','netcr'].forEach(m => {
+                document.getElementById(m === '1on1' ? 'filter-1on1' : `filter-${m}`).checked = false;
+            });
+            renderRankings();
+        }
+
+        function parseCSVLine(line, delim) {
+            return line.split(delim).map(v => v.trim().replace(/^"|"$/g, ''));
+        }
+
+        function processUploads() {
+            const status = document.getElementById('upload-status');
+            const files = {
+                phone: document.getElementById('phone-upload').files[0],
+                email: document.getElementById('email-upload').files[0],
+                chat: document.getElementById('chat-upload').files[0]
+            };
+            
+            const toProcess = Object.entries(files).filter(([_,f]) => f);
+            if (toProcess.length === 0) {
+                status.textContent = '⚠️ Please select at least one file';
+                status.className = 'mt-4 text-sm text-center text-orange-600';
+                return;
+            }
+            
+            status.textContent = '⏳ Processing...';
+            status.className = 'mt-4 text-sm text-center text-blue-600';
+            
+            let done = 0;
+            
+            toProcess.forEach(([channel, file]) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const text = e.target.result;
+                        const lines = text.split('\n').filter(l => l.trim());
+                        const delim = lines[0].includes('\t') ? '\t' : ',';
+                        const headers = parseCSVLine(lines[0], delim);
+                        
+                        const parsed = [];
+                        for (let i = 1; i < lines.length; i++) {
+                            const vals = parseCSVLine(lines[i], delim);
+                            const row = {};
+                            headers.forEach((h, idx) => { row[h] = vals[idx] || ''; });
+                            if (row['Agent Name'] && parseFloat(row['Total Weighted Score']) > 0) {
+                                parsed.push(row);
+                            }
+                        }
+                        
+                        if (channel === 'phone') phoneData = parsed;
+                        else if (channel === 'email') emailData = parsed;
+                        else if (channel === 'chat') chatData = parsed;
+                        
+                        done++;
+                        if (done === toProcess.length) {
+                            status.textContent = `✅ Updated ${done} file(s)!`;
+                            status.className = 'mt-4 text-sm text-center text-green-600 font-semibold';
+                            setTimeout(() => {
+                                closeUploadModal();
+                                renderRankings();
+                            }, 1500);
+                        }
+                    } catch (err) {
+                        status.textContent = `❌ Error: ${err.message}`;
+                        status.className = 'mt-4 text-sm text-center text-red-600';
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
         renderRankings();
     </script>
 </body>
